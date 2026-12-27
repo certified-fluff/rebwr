@@ -69,25 +69,6 @@ Both are fetched together with a 10 second timeout each. If one fails the merge
 still happens with whatever arrived, and `meta.robloxApiAvailable` /
 `meta.rbwrApiAvailable` tell you which side was down.
 
-## Docker
-
-```bash
-docker compose build
-docker compose up -d
-docker compose logs -f
-```
-
-Or without Compose:
-
-```bash
-docker build -t rbwr-monitor .
-docker run -d --name rbwr-monitor --env-file .env -p 3000:3000 --memory 256m rbwr-monitor
-```
-
-Watch out for one thing: `docker-compose.yml` forwards port 3000 and also loads
-your `.env`, so `PORT` needs to be `3000` there too. Leave it at something else
-and the container listens on a port nothing is being forwarded to.
-
 ## PM2
 
 ```bash
@@ -105,8 +86,6 @@ server.js              polling, merging, HTTP and WebSocket handling
 public/index.html      the page itself: captcha gate, stats bar, table, modals
 public/app.js          captcha flow, WebSocket client, rendering, favorites
 public/styles.css      styling
-Dockerfile             node:20-alpine, runs as the non-root node user
-docker-compose.yml     single service, 256 MB memory cap
 ecosystem.config.js    PM2 definition
 .env.example           environment template
 ```
