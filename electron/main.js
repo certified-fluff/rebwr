@@ -5,6 +5,11 @@ const { startServer } = require('../server');
 let mainWindow = null;
 let serverOrigin = null;
 
+// Fixed port keeps the page origin (and therefore localStorage favorites)
+// identical across launches. A free/ephemeral port would change the origin
+// every time and make saved favorites disappear.
+const LOCAL_PORT = 47821;
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -66,7 +71,7 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(async () => {
-    const httpServer = startServer(0);
+    const httpServer = startServer(LOCAL_PORT);
 
     if (!httpServer.listening) {
       await new Promise((resolve, reject) => {
