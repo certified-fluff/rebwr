@@ -358,15 +358,13 @@ main {
   text-decoration: underline;
 }
 
-.players-cell {
+.type-cell {
   font-weight: 600;
   color: var(--text);
 }
 
-.players-cell.players-private { color: var(--red); }
-.players-cell.players-low { color: var(--green); }
-.players-cell.players-mid { color: var(--yellow); }
-.players-cell.players-full { color: var(--red); }
+.type-cell.type-private { color: var(--red); }
+.type-cell.type-public { color: var(--green); }
 
 /* ===== UNIT OVERVIEW (TABLE CELLS) ===== */
 .unit-overview {
@@ -564,6 +562,19 @@ main {
   background: var(--green);
   border-color: var(--green);
   color: #fff;
+}
+
+.modal-actions .join-btn.join-unavailable {
+  opacity: 0.45;
+  color: var(--text-dim);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.modal-actions .join-btn.join-unavailable:hover {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
 }
 
 .modal-tabs {

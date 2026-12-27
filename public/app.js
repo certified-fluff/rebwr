@@ -2,7 +2,7 @@
   'use strict';
 
   let allServers = [];
-  let currentSort = { column: 'players', direction: 'desc' };
+  let currentSort = { column: 'type', direction: 'asc' };
   let currentFilter = 'all';
   let searchQuery = '';
   let searchHiddenMatches = 0;
@@ -132,10 +132,23 @@
       || normalizeId(getJobId(server)).includes(normalizedQuery);
   }
 
-  // Mirrors the "Show Private Servers" filter: private/locked servers report no
-  // players, so they stay hidden (along with empty servers) while it is off.
+  // Type comes from the monitoring API's isPrivate flag. Servers without
+  // monitoring data are treated as public.
+  function isPrivateServer(server) {
+    return !!(server && server.rbwr && server.rbwr.isPrivate === true);
+  }
+
+  function getServerType(server) {
+    return isPrivateServer(server) ? 'Priv' : 'Pub';
+  }
+
   function isHiddenWhenPrivateOff(server) {
-    return !server || (server.playing || 0) === 0;
+    return isPrivateServer(server);
+  }
+
+  function hasReactorData(server) {
+    const state = server && server.rbwr && server.rbwr.state;
+    return !!(state && (state.Unit1 || state.Unit2));
   }
 
   function escapeHtml(value) {
@@ -546,6 +559,8 @@
     let filtered = [...allServers];
     searchHiddenMatches = 0;
 
+    filtered = filtered.filter(hasReactorData);
+
     if (showFavoritesOnly) {
       filtered = filtered.filter(s => favorites.has(s.id));
     }
@@ -585,9 +600,7 @@
         case 'id':
           aVal = getServerId(a) || getJobId(a); bVal = getServerId(b) || getJobId(b);
           return currentSort.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-        case 'players': aVal = a.playing || 0; bVal = b.playing || 0; break;
-        case 'fps': aVal = a.fps || 0; bVal = b.fps || 0; break;
-        case 'ping': aVal = a.ping || 0; bVal = b.ping || 0; break;
+        case 'type': aVal = isPrivateServer(a) ? 1 : 0; bVal = isPrivateServer(b) ? 1 : 0; break;
         case 'totalpps':
           aVal = a.rbwr && a.rbwr.state ? ((a.rbwr.state.Unit1 && a.rbwr.state.Unit1['PointsPerSecond'] || 0) + (a.rbwr.state.Unit2 && a.rbwr.state.Unit2['PointsPerSecond'] || 0)) : 0;
           bVal = b.rbwr && b.rbwr.state ? ((b.rbwr.state.Unit1 && b.rbwr.state.Unit1['PointsPerSecond'] || 0) + (b.rbwr.state.Unit2 && b.rbwr.state.Unit2['PointsPerSecond'] || 0)) : 0;
@@ -614,7 +627,7 @@
     if (filtered.length === 0) {
       const row = document.createElement('tr');
       const cell = document.createElement('td');
-      cell.colSpan = 9;
+      cell.colSpan = 7;
       cell.className = 'no-data';
       cell.style.textAlign = 'center';
       cell.style.padding = '2rem';
@@ -624,7 +637,7 @@
       } else if (searchQuery && searchHiddenMatches > 0) {
         cell.textContent = 'No visible server for "' + searchQuery + '" — ' + searchHiddenMatches +
           ' matching server' + (searchHiddenMatches === 1 ? ' is' : 's are') +
-          ' hidden. Tick "Show Private Servers" to include private and empty servers.';
+          ' hidden. Tick "Show Private Servers" to include private servers.';
       } else if (searchQuery) {
         cell.textContent = 'No server found with Server ID or Job ID "' + searchQuery + '".';
       } else {
@@ -694,9 +707,7 @@
       row.innerHTML = `
         <td class="favorite-cell"><button class="favorite-star ${favorites.has(server.id) ? 'is-favorite' : ''}" type="button" aria-label="${favorites.has(server.id) ? 'Remove from' : 'Add to'} favorites" aria-pressed="${favorites.has(server.id)}" title="${favorites.has(server.id) ? 'Remove from' : 'Add to'} favorites">${favorites.has(server.id) ? '★' : '☆'}</button></td>
         <td><div class="server-id-cell" title="${serverIdTitle}">${serverIdDisplay}</div></td>
-        <td class="players-cell ${server.playing === 0 && server.maxPlayers === 0 ? 'players-private' : server.playing <= 8 ? 'players-low' : server.playing <= 11 ? 'players-mid' : 'players-full'}">${server.playing === 0 && server.maxPlayers === 0 ? "Priv" : `${server.playing}/${server.maxPlayers}`}</td>
-        <td>${server.fps ? formatNumber(server.fps, 1) : 'N/A'}</td>
-        <td>${server.ping ? formatNumber(server.ping, 0) : 'N/A'}</td>
+        <td class="type-cell ${isPrivateServer(server) ? 'type-private' : 'type-public'}">${getServerType(server)}</td>
         <td>${unit1Html}</td>
         <td>${unit2Html}</td>
         <td class="total-pps-cell">${formatNumber(totalPPS, 1)}</td>
@@ -792,9 +803,7 @@
         <h3>Server Information</h3>
         <div class="info-row"><span class="label">Server ID</span><span class="value job-id-value"><code class="job-id">${serverIdValue ? escapeHtml(serverIdValue) : 'N/A'}</code>${copyButtonHtml(serverIdValue, 'Server ID')}</span></div>
         <div class="info-row"><span class="label">Job ID</span><span class="value job-id-value"><code class="job-id">${jobIdValue ? escapeHtml(jobIdValue) : 'N/A'}</code>${copyButtonHtml(jobIdValue, 'Job ID')}</span></div>
-        <div class="info-row"><span class="label">Players</span><span class="value">${server.playing === 0 && server.maxPlayers === 0 ? "Priv" : `${server.playing}/${server.maxPlayers}`}</span></div>
-        <div class="info-row"><span class="label">FPS</span><span class="value">${formatNumber(server.fps, 1)}</span></div>
-        <div class="info-row"><span class="label">Ping</span><span class="value">${formatNumber(server.ping, 0)} ms</span></div>
+        <div class="info-row"><span class="label">Type</span><span class="value">${getServerType(server)}</span></div>
         <div class="info-row"><span class="label">Time to Next Demand</span><span class="value" id="demandTimeLeftValue">${formatDemandTime(demandTimeLeft)}</span></div>
         <div class="info-row"><span class="label">Total Produced Power</span><span class="value">${formatNumber(totalProducedPower, 0)} MW</span></div>
       </div>
@@ -1068,9 +1077,7 @@
   });
 
   dom.modalJoinBtn.addEventListener('click', function () {
-    if (currentModalServer && currentModalServer.id) {
-      window.location.href = `roblox://placeId=11765852158&gameInstanceId=${currentModalServer.id}`;
-    }
+    alert('Join is unavailable');
   });
 
   document.querySelectorAll('.tab-btn').forEach(btn => {

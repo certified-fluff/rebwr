@@ -105,7 +105,7 @@ function buildCombinedData(robloxResult, rbwrResult) {
       fps: rs.fps,
       ping: rs.ping,
       players: rs.players || [],
-      rbwr: rb ? { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, state: rb.state || {} } : null
+      rbwr: rb ? { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, isPrivate: rb.isPrivate === true, state: rb.state || {} } : null
     };
   });
 
@@ -113,7 +113,7 @@ function buildCombinedData(robloxResult, rbwrResult) {
     .filter(rb => !robloxServers.some(r => r.id === rb.jobId))
     .map(rb => ({
       id: rb.jobId || rb.id, maxPlayers: 0, playing: 0, fps: 0, ping: 0, players: [],
-      rbwr: { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, state: rb.state || {} }
+      rbwr: { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, isPrivate: rb.isPrivate === true, state: rb.state || {} }
     }));
 
   return {

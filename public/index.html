@@ -80,9 +80,7 @@
             <tr>
               <th>Favorite</th>
               <th class="sortable" data-sort="id">Server ID</th>
-              <th class="sortable" data-sort="players">Players</th>
-              <th class="sortable" data-sort="fps">FPS</th>
-              <th class="sortable" data-sort="ping">Ping</th>
+              <th class="sortable" data-sort="type">Type</th>
               <th>Unit 1 Overview</th>
               <th>Unit 2 Overview</th>
               <th class="sortable" data-sort="totalpps">Total P/S</th>
@@ -108,7 +106,7 @@
         <div class="modal-header">
           <h2 id="modalTitle">Server Details</h2>
           <div class="modal-actions">
-            <button id="modalJoinBtn" class="join-btn" title="Join this server">Join</button>
+            <button id="modalJoinBtn" class="join-btn join-unavailable" title="Join is unavailable" aria-disabled="true">Join</button>
             <button id="modalCloseBtn" class="close-btn" title="Close">&times;</button>
           </div>
         </div>
