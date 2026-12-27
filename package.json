@@ -2,16 +2,44 @@
   "name": "rbwr-monitor",
   "version": "1.0.0",
   "description": "RBWR Server Monitoring Dashboard",
-  "main": "server.js",
+  "main": "electron/main.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "electron": "electron .",
+    "build": "electron-builder --win portable",
     "pm2": "pm2 start ecosystem.config.js",
     "pm2:stop": "pm2 stop rbwr-monitor",
     "pm2:logs": "pm2 logs rbwr-monitor",
     "docker:build": "docker compose build",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
+  },
+  "build": {
+    "appId": "com.rebwr.monitor",
+    "productName": "ReBWR",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "server.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "ReBWR.exe"
+    }
   },
   "dependencies": {
     "compression": "^1.8.1",
@@ -22,5 +50,9 @@
     "helmet": "^8.3.0",
     "node-fetch": "^2.7.0",
     "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   }
 }

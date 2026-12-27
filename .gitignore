@@ -1,6 +1,8 @@
 node_modules/
 .env
 logs/
+dist/
+output/
 ReBWR.zip
 example_hydrogen_response.json
 example_roblox_response.js

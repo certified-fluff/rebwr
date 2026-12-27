@@ -31,7 +31,7 @@ body {
 
 code, .mono,
 .server-id-cell, .stat-value, .data-value,
-.param-value, .metric-value, .total-pps-cell, .player-id,
+.param-value, .metric-value, .total-pps-cell,
 .info-card .info-row .value {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -116,6 +116,25 @@ header {
 
 #clearSearchBtn {
   color: var(--text-dim);
+}
+
+.api-btn {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: var(--bg-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.api-btn:hover {
+  background: #30363d;
+  border-color: var(--blue);
 }
 
 /* ===== STATS BAR ===== */
@@ -817,58 +836,6 @@ main {
   font-weight: 500;
 }
 
-/* ===== PLAYER LIST ===== */
-.player-list-content {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.player-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-  gap: 12px;
-}
-
-.player-item:last-child {
-  border-bottom: none;
-}
-
-.player-name {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.player-id {
-  font-size: 11px;
-  color: var(--text-mute);
-}
-
-.no-players {
-  text-align: center;
-  padding: 32px;
-  color: var(--text-mute);
-  font-size: 13px;
-}
-
-.close-player-list {
-  background: transparent;
-  border: none;
-  color: var(--text-dim);
-  font-size: 20px;
-  cursor: pointer;
-  padding: 0 8px;
-  line-height: 1;
-  font-family: inherit;
-}
-
-.close-player-list:hover {
-  color: var(--text);
-}
-
 /* ===== SEARCH HIGHLIGHT ===== */
 .highlight-row {
   background: rgba(88, 166, 255, 0.06) !important;
@@ -907,6 +874,11 @@ main {
 
   .search-container {
     max-width: 100%;
+  }
+
+  .api-btn {
+    margin-left: 0;
+    align-self: flex-start;
   }
 
   .stats-bar {

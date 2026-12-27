@@ -51,7 +51,6 @@
     favoriteFilterBtn: document.getElementById('favoriteFilterBtn'),
     retryBtn: document.getElementById('retryBtn'),
     statTotalServers: document.getElementById('statTotalServers'),
-    statTotalPlayers: document.getElementById('statTotalPlayers'),
     statUnit1MW: document.getElementById('statUnit1MW'),
     statUnit2MW: document.getElementById('statUnit2MW'),
     statUnit1PPS: document.getElementById('statUnit1PPS'),
@@ -62,9 +61,7 @@
     modalTitle: document.getElementById('modalTitle'),
     modalContent: document.getElementById('modalContent'),
     modalCloseBtn: document.getElementById('modalCloseBtn'),
-    modalJoinBtn: document.getElementById('modalJoinBtn'),
-    playerListModal: document.getElementById('playerListModal'),
-    playerListContent: document.getElementById('playerListContent')
+    modalJoinBtn: document.getElementById('modalJoinBtn')
   };
 
   /* ===== HELPERS ===== */
@@ -489,7 +486,6 @@
 
   function updateStats(data) {
     const servers = data.servers || [];
-    const totalPlayers = servers.reduce((sum, s) => sum + (s.playing || 0), 0);
     let unit1MW = 0, unit2MW = 0;
 
     servers.forEach(server => {
@@ -507,7 +503,6 @@
     }
 
     dom.statTotalServers.textContent = servers.length;
-    dom.statTotalPlayers.textContent = totalPlayers;
     dom.statUnit1MW.textContent = formatNumber(unit1MW, 0);
     dom.statUnit2MW.textContent = formatNumber(unit2MW, 0);
     dom.statUnit1PPS.textContent = data.stats && data.stats.unit1 ? formatNumber(data.stats.unit1.pointsPerSecond, 1) : '0';
@@ -577,7 +572,6 @@
     }
 
     switch (currentFilter) {
-      case 'has-players': filtered = filtered.filter(s => s.playing > 0); break;
       case 'has-rbwr': filtered = filtered.filter(s => s.rbwr !== null); break;
       case 'scrammed':
         filtered = filtered.filter(s => s.rbwr && s.rbwr.state && s.rbwr.state.Unit1 && s.rbwr.state.Unit1['Reactor Scram State'] === true);
@@ -609,7 +603,7 @@
           aVal = a.rbwr && a.rbwr.state ? ((a.rbwr.state.Unit1 && a.rbwr.state.Unit1['TotalPowerGenerated'] || 0) + (a.rbwr.state.Unit2 && a.rbwr.state.Unit2['TotalPowerGenerated'] || 0)) : 0;
           bVal = b.rbwr && b.rbwr.state ? ((b.rbwr.state.Unit1 && b.rbwr.state.Unit1['TotalPowerGenerated'] || 0) + (b.rbwr.state.Unit2 && b.rbwr.state.Unit2['TotalPowerGenerated'] || 0)) : 0;
           break;
-        default: aVal = a.playing || 0; bVal = b.playing || 0;
+        default: aVal = isPrivateServer(a) ? 1 : 0; bVal = isPrivateServer(b) ? 1 : 0;
       }
       if (typeof aVal === 'number') return currentSort.direction === 'asc' ? aVal - bVal : bVal - aVal;
       return 0;
@@ -731,24 +725,6 @@
     });
   }
 
-  /* ===== PLAYER LIST ===== */
-
-  function showPlayerList(server) {
-    const players = server.players || [];
-    dom.playerListContent.innerHTML = '';
-    if (players.length === 0) {
-      dom.playerListContent.innerHTML = '<div class="no-players">No players in this server</div>';
-    } else {
-      players.forEach(player => {
-        const item = document.createElement('div');
-        item.className = 'player-item';
-        item.innerHTML = `<span class="player-name">${player.displayName || player.name}</span><span class="player-id">@${player.name} (ID: ${player.id})</span>`;
-        dom.playerListContent.appendChild(item);
-      });
-    }
-    dom.playerListModal.classList.remove('hidden');
-  }
-
   /* ===== SERVER MODAL ===== */
 
   function openServerModal(serverId) {
@@ -758,9 +734,6 @@
     currentModalServer = server;
     dom.modalOverlay.classList.remove('hidden');
     dom.modalTitle.textContent = 'Server: ' + shortId(getServerId(server) || serverId);
-
-    const isFull = server.maxPlayers > 0 && server.playing >= server.maxPlayers;
-    dom.modalJoinBtn.textContent = isFull ? 'Join Queue' : 'Join';
 
     document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
     document.querySelector('.tab-btn[data-tab="overview"]').classList.add('active');
@@ -870,15 +843,6 @@
     }
 
     html += '</div>';
-
-    if (server.players && server.players.length > 0) {
-      html += `<div class="info-card" style="margin-top:1.25rem;">
-        <h3>Players (${server.players.length})</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-          ${server.players.map(p => `<span style="font-size:0.8rem;color:var(--accent-cyan);">@${p.name}</span>`).join(', ')}
-        </div>
-      </div>`;
-    }
 
     dom.modalContent.innerHTML = html;
   }
@@ -1084,19 +1048,9 @@
     btn.addEventListener('click', function () { switchTab(this.dataset.tab); });
   });
 
-  document.querySelector('.close-player-list').addEventListener('click', function () {
-    dom.playerListModal.classList.add('hidden');
-  });
-
-  dom.playerListModal.addEventListener('click', function (e) {
-    if (e.target === dom.playerListModal) dom.playerListModal.classList.add('hidden');
-  });
-
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (!dom.playerListModal.classList.contains('hidden')) {
-        dom.playerListModal.classList.add('hidden');
-      } else if (!dom.modalOverlay.classList.contains('hidden')) {
+      if (!dom.modalOverlay.classList.contains('hidden')) {
         closeServerModal();
       }
     }

@@ -83,6 +83,7 @@ const RBWR_API = 'https://hydrogen.realisticbwr.org/api/public/servers';
 let latestData = null;
 let lastFetchTime = 0;
 let fetchCount = 0;
+let pollingInterval = null;
 
 function buildCombinedData(robloxResult, rbwrResult) {
   const robloxData = robloxResult.status === 'fulfilled' ? robloxResult.value : null;
@@ -100,11 +101,6 @@ function buildCombinedData(robloxResult, rbwrResult) {
     const rb = rbwrMap[rs.id] || null;
     return {
       id: rs.id,
-      maxPlayers: rs.maxPlayers,
-      playing: rs.playing,
-      fps: rs.fps,
-      ping: rs.ping,
-      players: rs.players || [],
       rbwr: rb ? { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, isPrivate: rb.isPrivate === true, state: rb.state || {} } : null
     };
   });
@@ -112,7 +108,7 @@ function buildCombinedData(robloxResult, rbwrResult) {
   const rbwrOnly = rbwrServers
     .filter(rb => !robloxServers.some(r => r.id === rb.jobId))
     .map(rb => ({
-      id: rb.jobId || rb.id, maxPlayers: 0, playing: 0, fps: 0, ping: 0, players: [],
+      id: rb.jobId || rb.id,
       rbwr: { id: rb.id, jobId: rb.jobId, lastHeartbeat: rb.lastHeartbeat, isPrivate: rb.isPrivate === true, state: rb.state || {} }
     }));
 
@@ -244,6 +240,11 @@ app.get('/api/config', (req, res) => {
   });
 });
 
+//  API Documentation
+app.get('/api/docs', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'api-docs.html'));
+});
+
 //  REST Endpoints 
 app.get('/api/servers', (req, res) => {
   if (latestData) return res.json(latestData);
@@ -328,6 +329,7 @@ function gracefulShutdown(signal) {
   });
 
   clearInterval(heartbeatInterval);
+  if (pollingInterval) clearInterval(pollingInterval);
 
   // Force close after 5s
   setTimeout(() => {
@@ -349,10 +351,23 @@ process.on('unhandledRejection', (reason) => {
 });
 
 //  Start 
-setInterval(fetchAndBroadcast, POLL_INTERVAL);
+function startServer(port = PORT) {
+  if (pollingInterval) return server;
 
-server.listen(PORT, () => {
-  log('info', `ReBWR running on http://localhost:${PORT} [${NODE_ENV}]`);
-  log('info', `WebSocket ready | Polling every ${POLL_INTERVAL / 1000}s | Max WS: ${MAX_WS_CONNECTIONS}`);
-  fetchAndBroadcast();
-});
+  pollingInterval = setInterval(fetchAndBroadcast, POLL_INTERVAL);
+
+  server.listen(port, () => {
+    const actualPort = server.address().port;
+    log('info', `ReBWR running on http://localhost:${actualPort} [${NODE_ENV}]`);
+    log('info', `WebSocket ready | Polling every ${POLL_INTERVAL / 1000}s | Max WS: ${MAX_WS_CONNECTIONS}`);
+    fetchAndBroadcast();
+  });
+
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { startServer, server, app };

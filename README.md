@@ -2,14 +2,16 @@
 
 A live dashboard for RBWR servers.
 
-It takes the public server list for RBWR from Roblox, merges it with the plant
-telemetry published by the hydrogen API, and pushes the combined result to every
-open browser over a WebSocket. What you get is a table of every server with
-player counts, FPS and ping, plus the MW and points/sec totals for each unit and
-a detail view you can open per server.
+It merges the server list with the plant telemetry published by the hydrogen
+API and pushes the combined result to every open browser over a WebSocket. What
+you get is a table of every server with its type, the MW and points/sec totals
+for each unit, and a detail view you can open per server.
 
-There's no database and no build step. The backend is one Express file; the
-frontend is plain HTML, CSS and JS served out of `public/`.
+There's no database and no build step for the web version. The backend is one
+Express file; the frontend is plain HTML, CSS and JS served out of `public/`.
+
+The project can also run as a desktop app and be packaged into a single Windows
+`.exe` using Electron.
 
 ## Running it locally
 
@@ -27,6 +29,19 @@ Then open http://localhost:3000. `npm run dev` does the same thing.
 
 No keys are required to get it running. If `RECAPTCHA_SECRET_KEY` is empty the
 captcha gate is skipped entirely and the server tells you so at startup.
+
+## Electron desktop app
+
+The Electron app runs the same Express/WebSocket server locally on a free port
+and displays the same website in a native window.
+
+```bash
+npm install
+npm run electron     # run the desktop app in development
+npm run build        # build a single portable Windows executable
+```
+
+`npm run build` writes the portable executable to `dist/ReBWR.exe`.
 
 ## Configuration
 
@@ -46,6 +61,7 @@ All settings come from the environment. `.env.example` lists them with comments.
 ## API
 
 - `GET /health` — uptime, poll count, last fetch time, connected clients, memory.
+- `GET /api/docs` — API documentation page, also linked from the API button in the dashboard header.
 - `GET /api/config` — the public client config.
 - `GET /api/servers` — the latest snapshot as `{ servers, stats, meta }`.
 - `GET /api/servers/:id` — one server plus global stats. `503` before the first
